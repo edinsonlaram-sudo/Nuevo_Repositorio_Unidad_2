@@ -1,0 +1,204 @@
+---
+title: "Evaluación de tratamientos pregerminativos y accesiones sobre la germinación de semillas de mote mote (Allophylus densiflorus Radlk) en la provincia de Chota, Cajamarca."
+author: "Bach. Franklin Osnár Núñez Vásquez"
+format:
+  html:
+    toc: true
+    toc-expand: true
+    toc-depth: 4
+    toc-location: left
+    number-sections: true
+    self-contained: true
+    code-fold: true
+    output-file: "ESM"
+editor_options: 
+  chunk_output_type: console
+execute: 
+  warning: false
+  message: false
+  echo: true
+---
+
+# Project Setup
+
+```{r}
+#| label:  setup
+
+source('https://inkaverse.com/setup.r')
+```
+
+# Data import
+
+```{r}
+gs <- "https://docs.google.com/spreadsheets/d/1f7HqUYy5JwwpxvMec-LpmSwk7GZDByJzk7Bg2M7vrUM/edit?gid=0#gid=0" %>% 
+  as_sheets_id()
+
+fb <- gs %>% 
+  range_read(ss = .,sheet = "fb")
+```
+
+
+#modelos estadistico
+
+$$lfa = u + A + G +  A*G + e$$
+
+#Análisis de variencia 
+
+```{r}
+
+str(fb)
+
+modelo <- aov(vag ~ Accesion + Tratamiento + Accesion*Tratamiento, data = fb) 
+
+anova(modelo)
+
+
+```
+
+
+#comparación de medida
+
+```{r}
+library(emmeans)
+
+
+mc <- emmeans(modelo, ~ Tratamiento | Accesion) %>% 
+
+ cld( adjust = "tukey" , Letters = letters)
+  
+mc 
+
+str (mc)
+
+library(ggplot2)
+
+#----------------------------------
+# Nombres completos de tratamientos
+#----------------------------------
+
+mc$Tratamiento <- factor(
+  mc$Tratamiento,
+  levels = c("R48","E","ER"),
+  labels = c(
+    "Remojo 48 h",
+    "Escarificación",
+    "Escarificación + Remojo 24 h"
+  )
+)
+
+#----------------------------------
+# Gráfico Valor de Germinación
+#----------------------------------
+
+ggplot(
+  mc,
+  aes(
+    x = Accesion,
+    y = emmean,
+    fill = Tratamiento
+  )
+) +
+
+  geom_col(
+    position = position_dodge(0.75),
+    width = 0.65,
+    colour = "black",
+    linewidth = 0.3
+  ) +
+
+  geom_errorbar(
+    aes(
+      ymin = lower.CL,
+      ymax = upper.CL
+    ),
+    position = position_dodge(0.75),
+    width = 0.15,
+    linewidth = 0.5
+  ) +
+
+  geom_text(
+    aes(
+      label = round(emmean,1),
+      y = upper.CL + 10
+    ),
+    position = position_dodge(0.75),
+    size = 4,
+    fontface = "bold"
+  ) +
+
+  scale_fill_manual(
+    values = c(
+      "Remojo 48 h" = "#7DA7D9",
+      "Escarificación" = "#A9D18E",
+      "Escarificación + Remojo 24 h" = "#BFBFBF"
+    )
+  ) +
+
+  labs(
+    x = "Accesión",
+    y = "Valor de Germinación",
+    fill = "Tratamiento"
+  ) +
+
+  theme_classic(base_size = 14) +
+
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 14
+    ),
+
+    axis.text = element_text(
+      colour = "black",
+      size = 12
+    ),
+
+    legend.position = "top",
+
+    legend.title = element_text(
+      face = "bold"
+    ),
+
+    panel.border = element_rect(
+      colour = "black",
+      fill = NA,
+      linewidth = 0.7
+    )
+  )
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  )
+```
+
+# References
+
+Broman, K. W., & Woo, K. H. (2017). Data organization in spreadsheets. The American Statistician, 72(1), 2–10. https://doi.org/10.1080/00031305.2017.1375989
+
+Zuur, A. F., Ieno, E. N., & Elphick, C. S. (2009). A protocol for data exploration to avoid common statistical problems. Methods in Ecology and Evolution, 1(1), 3–14. https://doi.org/10.1111/j.2041-210x.2009.00001.x
+
+Francoishusson. (2017, July 13). PCA course using FactoMineR | R-bloggers. R-bloggers. https://www.r-bloggers.com/2017/07/pca-course-using-factominer/
+
+Kozak, M., & Piepho, H. (2017). What’s normal anyway? Residual plots are more telling than significance tests when checking ANOVA assumptions. Journal of Agronomy and Crop Science, 204(1), 86–98. https://doi.org/10.1111/jac.12220
+
+Tanaka, E., & Hui, F. K. C. (2019). Symbolic formulae for linear mixed models. In Communications in computer and information science (pp. 3–21). https://doi.org/10.1007/978-981-15-1960-4_1
+
+Schielzeth, H., Dingemanse, N. J., Nakagawa, S., Westneat, D. F., Allegue, H., Teplitsky, C., Réale, D., Dochtermann, N. A., Garamszegi, L. Z., & Araya‐Ajoy, Y. G. (2020). Robustness of linear mixed‐effects models to violations of distributional assumptions. Methods in Ecology and Evolution, 11(9), 1141–1152. https://doi.org/10.1111/2041-210x.13434
+
+Jambor, H. K. (2025). A checklist for designing and improving the visualization of scientific data. Nature Cell Biology, 27(6), 879–883. https://doi.org/10.1038/s41556-025-01684-z

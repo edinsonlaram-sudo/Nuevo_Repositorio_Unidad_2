@@ -1,0 +1,78 @@
+---
+title: "experimental labels"
+format:
+  html:
+    toc: true
+    toc-location: left
+    number-sections: true
+    self-contained: true
+    output-file: "labels"
+editor_options: 
+  chunk_output_type: console
+execute: 
+  echo: true
+  message: false
+  warning: false
+---
+
+# Setup
+library(googlesheets4)
+# Esto le dice a R que use las credenciales guardadas previamente sin preguntar
+gs4_auth(email = "7353207022@untrm.edu.pe")
+
+```{r}
+#| label: setup
+
+source("https://inkaverse.com/setup.r")
+```
+
+## Field-book
+
+```{r}
+gs <- "https://docs.google.com/spreadsheets/d/15r7ZwcZZHbEgltlF6gSFvCTFA-CFzVBWwg3mFlRyKPs/edit?gid=172957346#gid=172957346" %>% 
+  as_sheets_id()
+
+fb <- gs %>% 
+  range_read(ss = .,sheet = "fb")
+
+#Modelo estadistico
+
+
+$$lfa = u + bloque + I + G + I*G + e$$
+  
+  
+#Análisis de varianza 
+  
+  
+  {r}
+str(fb)
+
+modelo <- aov(lfa ~ block + riego + geno + riego*geno, data = fb)
+
+anova(modelo)
+
+#Comparación de medias 
+library(emmeans)
+
+mc <- emmeans(modelo, ~ geno | riego) %>%
+  cld(., adjust = "tukey" , Letters = letters) %>% 
+  tibble
+                  
+mc
+
+str(mc)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
